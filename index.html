@@ -163,6 +163,12 @@
   .notice .cap{padding:10px 12px}
   .notice .cap small{display:block;font-size:11.5px;color:var(--ink-3)}
   .notice .cap b{display:block;font-size:13.5px;line-height:1.4;margin-top:2px}
+  .notice.wide{margin-top:16px;width:100%;position:relative}
+  .notice.wide img{width:100%;display:block}
+  .wide-cap{
+    position:absolute;right:10px;bottom:10px;background:rgba(17,24,39,.75);color:#fff;
+    font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:999px
+  }
   .notice:focus-visible{outline:3px solid var(--brand-2);outline-offset:2px}
 
   /* Lightbox */
@@ -383,6 +389,15 @@
         <div class="cap"><small>제2026-입041 · 입주자대표회의</small><b>찬반투표 협조 안내</b></div>
       </button>
     </div>
+  </section>
+
+  <section id="info" aria-labelledby="info-h">
+    <h2 id="info-h"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>다함께돌봄센터 사실 안내</h2>
+    <p class="sub">우리 아파트 다함께돌봄센터 설치 추진 및 아침·야간 연장돌봄 사실 안내 · 입주자대표회의</p>
+    <button class="notice wide" type="button" data-src="assets/info-dolbom.webp" data-title="다함께돌봄센터 사실 안내 (입주자대표회의)">
+      <img src="assets/info-dolbom.webp" alt="우리 아파트 다함께돌봄센터 설치 추진 및 아침·야간 연장돌봄 사실 안내. 2027년 9월 개소 예정, 이용 대상 만 6~12세 초등학생, 후문 경비실 우측 공간, 지자체 전액 지원으로 입주민 부담 0원, 아침 07~09시·저녁 20~22시·방학 18~20시 연장돌봄 추진, 궁금한 점 Q&A" loading="lazy">
+      <span class="wide-cap">눌러서 크게 보기</span>
+    </button>
   </section>
 
   <footer>
