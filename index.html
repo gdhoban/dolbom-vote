@@ -78,6 +78,40 @@
   .status-msg{margin-top:14px;font-size:14.5px;color:var(--ink-2);text-align:center}
   .status-msg strong{color:var(--ink)}
 
+  /* Turnout */
+  .turnout{margin-top:16px;padding-top:16px;border-top:1px solid #eef0f3}
+  .to-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .to-head b{font-size:15px;font-weight:800;letter-spacing:-.02em}
+  .to-time{font-size:12px;color:var(--ink-3)}
+  .to-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .to-num{background:var(--bg);border-radius:14px;padding:10px 4px;text-align:center}
+  .to-num small{display:block;font-size:11.5px;color:var(--ink-2)}
+  .to-num b{display:block;font-size:19px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .to-num b em{font-style:normal;font-size:12px;font-weight:600;margin-left:1px;color:var(--ink-2)}
+  .to-num.hl b{color:var(--brand)}
+  .to-bar{position:relative;height:10px;border-radius:999px;background:#eef0f3;margin:16px 0 6px}
+  .to-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--brand);transition:width .6s}
+  .to-mark{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--red);left:50%}
+  .to-mark span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:700;color:var(--red);margin-bottom:2px}
+  .to-note{font-size:12.5px;color:var(--ink-2);text-align:center;margin-top:8px}
+  .to-note b{color:var(--red)}
+
+  .trend{margin-top:16px;position:relative}
+  .trend-head{display:flex;align-items:baseline;justify-content:space-between}
+  .trend-head b{font-size:14px;font-weight:800}
+  .trend-head span{font-size:11.5px;color:var(--ink-3)}
+  .trend-plot svg{display:block;width:100%;height:auto;margin-top:6px;overflow:visible}
+  .trend-plot .grid{stroke:#eef0f3;stroke-width:1}
+  .trend-plot .axis{fill:var(--ink-3);font-size:10.5px}
+  .trend-plot .line{fill:none;stroke:var(--brand);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+  .trend-plot .area{fill:var(--brand);opacity:.08}
+  .trend-plot .dot{fill:var(--brand);stroke:var(--card);stroke-width:2}
+  .trend-plot .maj{stroke:var(--red);stroke-width:1.5;stroke-dasharray:4 3}
+  .trend-plot .maj-label{fill:var(--red);font-size:10.5px;font-weight:700}
+  .trend-plot .val{fill:var(--ink);font-size:11.5px;font-weight:800}
+  .trend-plot .cross{stroke:var(--ink-3);stroke-width:1}
+  .trend-tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;line-height:1.4;padding:6px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-8px}
+
   /* Key facts */
   .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
   .fact{background:var(--card);border-radius:16px;padding:14px 10px;text-align:center}
@@ -261,6 +295,21 @@
       <div class="cd"><b id="cdS">00</b><span>초</span></div>
     </div>
     <p class="status-msg" id="statusMsg"><strong>12월 24일(목) 오전 10시</strong> 투표 시작</p>
+    <div class="turnout" id="turnout" hidden>
+      <div class="to-head"><b>투표 현황</b><span class="to-time" id="toTime"></span></div>
+      <div class="to-nums">
+        <div class="to-num"><small>선거 세대 등록수</small><b id="toReg">-</b></div>
+        <div class="to-num"><small>투표 참여 세대수</small><b id="toVoted">-</b></div>
+        <div class="to-num hl"><small>투표율</small><b id="toRate">-</b></div>
+      </div>
+      <div class="to-bar" aria-hidden="true"><i id="toFill" style="width:0"></i><span class="to-mark" id="toMarkPos"><span id="toMark">최소 참여선</span></span></div>
+      <p class="to-note" id="toNote"></p>
+      <div class="trend" id="trend" hidden>
+        <div class="trend-head"><b>투표율 추이</b><span>선거 세대 등록수 기준</span></div>
+        <div class="trend-plot" id="trendPlot"></div>
+        <div class="trend-tip" id="trendTip" hidden></div>
+      </div>
+    </div>
   </div>
 
   <div class="facts">
@@ -451,6 +500,19 @@
   const RESULT_SET = null;
   const q = new URLSearchParams(location.search);
   const RESULT = RESULT_SET;
+  // 투표 현황: 노크타운 숫자를 옮겨 적고 기준 시각을 바꿔서 다시 올립니다. (voted 를 null 로 두면 현황이 숨겨집니다)
+  // 투표 현황: 노크타운 숫자를 HISTORY 맨 아래에 한 줄씩 추가해서 다시 올립니다. 마지막 줄이 현황판에 표시됩니다.
+  //   total = 전체 세대수(가결 기준 과반수 계산), registered = 노크타운 선거 세대 등록수(투표율 계산)
+  const TOTAL = 856, REGISTERED = 854;
+  const HISTORY = [
+    { t: '2026-12-24T10:05', voted: 120 },
+    { t: '2026-12-24T10:12', voted: 166 },
+    { t: '2026-12-24T10:20', voted: 198 },
+  ];
+  const last = HISTORY[HISTORY.length - 1];
+  const fmtAt = s => { const d = new Date(s + ':00+09:00'); const w = '일월화수목금토'[d.getDay()];
+    return (d.getMonth()+1) + '월 ' + d.getDate() + '일(' + w + ') ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
+  const TURNOUT = last ? { total: TOTAL, registered: REGISTERED, voted: last.voted, at: fmtAt(last.t) + ' 기준' } : null;
   const TEST_NOW = q.get('now') ? new Date(q.get('now') + '+09:00') : null;
   const T0 = Date.now();
   const $ = id => document.getElementById(id);
@@ -507,7 +569,7 @@
     } else if (now < P[1].start){
       setBadge('ext', '연장투표 예정');
       $('statusLabel').textContent = '연장투표 시작까지';
-      $('statusMsg').innerHTML = '전체 입주자등의 과반수에 미달하여 <strong>12월 26일(토) 오전 10시</strong>부터 연장투표를 실시합니다';
+      $('statusMsg').innerHTML = '찬성이 전체 입주자등의 과반수에 미달하여 <strong>12월 26일(토) 오전 10시</strong>부터 연장투표를 실시합니다';
       setCountdown(P[1].start - now);
     } else if (now < P[1].end){
       setBadge('ext', '연장투표 진행 중');
@@ -520,6 +582,81 @@
     }
     return true;
   }
+  function renderTurnout(){
+    const T = TURNOUT, box = $('turnout');
+    if (!T || T.voted == null || !T.registered) { box.hidden = true; return; }
+    const rate = Math.floor(T.voted / T.registered * 1000) / 10;       // 노크타운처럼 소수 첫째 자리에서 버림
+    const total = T.total || T.registered;
+    const need = Math.floor(total / 2) + 1;                             // 전체 세대수의 과반수
+    const fmt = n => n.toLocaleString('ko-KR');
+    $('toReg').innerHTML = fmt(T.registered) + '<em>세대</em>';
+    $('toVoted').innerHTML = fmt(T.voted) + '<em>세대</em>';
+    $('toRate').innerHTML = rate.toFixed(1) + '<em>%</em>';
+    $('toTime').textContent = T.at || '';
+    $('toMark').textContent = '최소 참여선 ' + fmt(need) + '세대';
+    $('toFill').style.width = Math.min(100, T.voted / total * 100) + '%';
+    $('toMarkPos').style.left = (need / total * 100) + '%';
+    $('toNote').innerHTML = (T.voted >= need
+      ? '참여 세대가 ' + fmt(need) + '세대를 넘었습니다. 다만 참여 세대 중 <b>찬성이 ' + fmt(need) + '세대 이상</b>이어야 가결됩니다.'
+      : '가결은 참여 세대 중 <b>찬성이 ' + fmt(need) + '세대 이상</b>(전체 ' + fmt(total) + '세대의 과반수)일 때만 확정됩니다.<br>참여 세대가 ' + fmt(need) + '세대 미만이면 모두 찬성해도 가결되지 않습니다. (최소 ' + fmt(need - T.voted) + '세대 더 참여 필요)')
+      + '<br>찬성·반대 결과는 개표 후 공고합니다.';
+    box.hidden = false;
+  }
+  renderTurnout();
+
+  function renderTrend(){
+    const box = $('trend');
+    if (!HISTORY.length) { box.hidden = true; return; }
+    const W = 320, H = 150, L = 30, R = 34, Tp = 14, B = 22;
+    const start = P[0].start.getTime();
+    const pts = [{ t: start, v: 0, voted: 0, start: true }].concat(HISTORY.map(h => ({
+      t: new Date(h.t + ':00+09:00').getTime(), voted: h.voted,
+      v: Math.floor(h.voted / REGISTERED * 1000) / 10 })));
+    const lastT = pts[pts.length - 1].t, hr = 3600e3;
+    // x range: from the vote start to a little past the latest point, never past the close
+    const end = Math.min(P[0].end.getTime(), Math.max(start + 2 * hr, lastT + (lastT - start) * 0.25 + hr / 2));
+    const maj = Math.floor(TOTAL / 2) + 1, majPct = maj / REGISTERED * 100;
+    const yMax = Math.max(60, Math.ceil((Math.max(...pts.map(p => p.v)) + 5) / 20) * 20);
+    const x = t => L + (t - start) / (end - start) * (W - L - R);
+    const y = v => Tp + (1 - v / yMax) * (H - Tp - B);
+    const hh = t => { const d = new Date(t); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="투표율 추이 그래프">';
+    for (let v = 0; v <= yMax; v += 20) s += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text class="axis" x="' + (L - 6) + '" y="' + (y(v) + 3.5) + '" text-anchor="end">' + v + '%</text>';
+    // time ticks: 4 evenly spaced labels
+    for (let i = 0; i <= 3; i++) { const t = start + (end - start) * i / 3; s += '<text class="axis" x="' + x(t) + '" y="' + (H - 6) + '" text-anchor="' + (i === 0 ? 'start' : i === 3 ? 'end' : 'middle') + '">' + hh(t) + '</text>'; }
+    s += '<line class="maj" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(majPct) + '" y2="' + y(majPct) + '"/>';
+    s += '<text class="maj-label" x="' + (W - R + 4) + '" y="' + (y(majPct) + 3.5) + '">과반수</text>';
+    const d = pts.map((p, i) => (i ? 'L' : 'M') + x(p.t).toFixed(1) + ' ' + y(p.v).toFixed(1)).join(' ');
+    s += '<path class="area" d="' + d + ' L' + x(lastT).toFixed(1) + ' ' + y(0) + ' L' + x(start) + ' ' + y(0) + ' Z"/>';
+    s += '<path class="line" d="' + d + '"/>';
+    s += '<line class="cross" id="trendCross" y1="' + Tp + '" y2="' + (H - B) + '" visibility="hidden"/>';
+    pts.forEach(p => { if (!p.start) s += '<circle class="dot" cx="' + x(p.t) + '" cy="' + y(p.v) + '" r="4"/>'; });
+    const lp = pts[pts.length - 1];
+    s += '<text class="val" x="' + (x(lp.t) + 7) + '" y="' + (y(lp.v) - 7) + '">' + lp.v.toFixed(1) + '%</text>';
+    s += '<rect id="trendHit" x="' + L + '" y="0" width="' + (W - L - R) + '" height="' + H + '" fill="transparent"/></svg>';
+    $('trendPlot').innerHTML = s;
+    box.hidden = false;
+
+    // hover / tap: snap to the nearest point
+    const svg = $('trendPlot').querySelector('svg'), tip = $('trendTip'), cross = $('trendCross');
+    const real = pts.filter(p => !p.start);
+    function show(ev){
+      const r = svg.getBoundingClientRect(), cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+      const vx = (cx - r.left) / r.width * W;
+      let best = real[0]; real.forEach(p => { if (Math.abs(x(p.t) - vx) < Math.abs(x(best.t) - vx)) best = p; });
+      cross.setAttribute('x1', x(best.t)); cross.setAttribute('x2', x(best.t)); cross.setAttribute('visibility', 'visible');
+      tip.innerHTML = '<b>' + hh(best.t) + '</b> · 투표율 ' + best.v.toFixed(1) + '%<br>참여 ' + best.voted.toLocaleString('ko-KR') + '세대';
+      tip.style.left = (x(best.t) / W * r.width) + 'px';
+      tip.style.top = ($('trendPlot').offsetTop + 6 + y(best.v) / H * r.height) + 'px';
+      tip.hidden = false;
+    }
+    function hide(){ tip.hidden = true; cross.setAttribute('visibility', 'hidden'); }
+    const hit = $('trendHit');
+    hit.addEventListener('mousemove', show); hit.addEventListener('mouseleave', hide);
+    hit.addEventListener('touchstart', show, { passive: true }); hit.addEventListener('touchmove', show, { passive: true });
+    hit.addEventListener('touchend', () => setTimeout(hide, 1500));
+  }
+  renderTrend();
   if (tick()) { const t = setInterval(()=>{ if(!tick()) clearInterval(t); }, 1000); }
 
   // Toast
