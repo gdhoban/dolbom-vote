@@ -546,6 +546,7 @@
     { t: '2026-12-24T10:24', voted: 220 },
     { t: '2026-12-24T10:55', voted: 303 },
     { t: '2026-12-24T12:20', voted: 377 },
+    { t: '2026-12-24T13:31', voted: 429 },
   ];
   const last = HISTORY[HISTORY.length - 1];
   // 동별 참여 현황 (찬반은 표시하지 않음): [동, 전체 세대수, 참여 세대수]
@@ -555,6 +556,7 @@
     { t: '2026-12-24T10:24', v: [31, 30, 44, 35, 29, 28, 23] },
     { t: '2026-12-24T10:55', v: [43, 40, 57, 52, 39, 39, 33] },
     { t: '2026-12-24T12:20', v: [52, 51, 64, 62, 54, 50, 44] },
+    { t: '2026-12-24T13:31', v: [62, 57, 71, 71, 60, 56, 52] },
   ];
   const fmtAt = s => { const d = new Date(s + ':00+09:00'); const w = '일월화수목금토'[d.getDay()];
     return (d.getMonth()+1) + '월 ' + d.getDate() + '일(' + w + ') ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
@@ -648,7 +650,7 @@
     $('toGoal').textContent = '70% 도달선 ' + fmt(goal) + '세대';
     $('toGoalPos').style.left = (goal / total * 100) + '%';
     $('toNote').innerHTML = (T.voted >= need
-      ? '참여 세대가 ' + fmt(need) + '세대를 넘었습니다. 다만 참여 세대 중 <b>찬성이 ' + fmt(need) + '세대 이상</b>이어야 가결됩니다.'
+      ? '참여 세대가 최소 참여선(' + fmt(need) + '세대)에 도달했습니다. 다만 참여 세대 중 <b>찬성이 ' + fmt(need) + '세대 이상</b>이어야 가결됩니다.'
       : '가결은 참여 세대 중 <b>찬성이 ' + fmt(need) + '세대 이상</b>(전체 ' + fmt(total) + '세대의 과반수)일 때만 확정됩니다.<br>참여 세대가 ' + fmt(need) + '세대 미만이면 모두 찬성해도 가결되지 않습니다. (최소 ' + fmt(need - T.voted) + '세대 더 참여 필요)')
       + '<br>찬성·반대 결과는 개표 후 공고합니다.';
     box.hidden = false;
