@@ -90,7 +90,7 @@
   .to-num b em{font-style:normal;font-size:12px;font-weight:600;margin-left:1px;color:var(--ink-2)}
   .to-num.hl b{color:var(--brand)}
   .to-bar{position:relative;height:10px;border-radius:999px;background:#eef0f3;margin:16px 0 22px}
-  .to-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--brand);transition:width .6s}
+  .to-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--brand);transition:width 1.2s cubic-bezier(.22,1,.36,1) .2s}
   .to-mark{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--red);left:50%}
   .to-mark.goal{background:var(--ok)}
   .to-mark.goal span{bottom:auto;top:100%;margin:2px 0 0;color:var(--ok)}
@@ -105,6 +105,11 @@
   .trend-plot svg{display:block;width:100%;height:auto;margin-top:6px;overflow:visible}
   .trend-plot .grid{stroke:#eef0f3;stroke-width:1;shape-rendering:crispEdges;vector-effect:non-scaling-stroke}
   .trend-plot .axis{fill:var(--ink-3);font-size:10.5px}
+  .trend-plot .rise{transform:scaleY(0);transition:transform 1.2s cubic-bezier(.22,1,.36,1)}
+  .trend-plot .line{vector-effect:non-scaling-stroke}
+  .trend-plot .after{opacity:0;transition:opacity .4s ease 1s}
+  .trend-plot.play .rise{transform:scaleY(1)}
+  .trend-plot.play .after{opacity:1}
   .trend-plot .line{fill:none;stroke:var(--brand);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
   .trend-plot .area{fill:var(--brand);opacity:.08}
   .trend-plot .dot{fill:var(--brand);stroke:var(--card);stroke-width:2}
@@ -121,7 +126,9 @@
   .dong-row{display:grid;grid-template-columns:52px 1fr 92px;align-items:center;gap:8px;padding:4px 0}
   .dong-row .nm{font-size:13px;font-weight:700}
   .dong-row .tr{position:relative;height:14px;background:#eef0f3;border-radius:4px}
-  .dong-row .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--brand);border-radius:4px}
+  .dong-row .tr i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--brand);border-radius:4px;transition:width 1s cubic-bezier(.22,1,.36,1)}
+  .dong-avg{opacity:0;transition:opacity .4s ease 1.2s}
+  .dong-avg.on{opacity:1}
   .dong-row .vl{font-size:12px;color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   .dong-row .vl b{color:var(--ink);font-size:13px}
   .dong-avg{position:absolute;top:0;bottom:0;width:0;border-left:1.5px dashed var(--ink-3);pointer-events:none}
@@ -612,7 +619,8 @@
     $('toRate').innerHTML = rate.toFixed(1) + '<em>%</em>';
     $('toTime').textContent = T.at || '';
     $('toMark').textContent = '최소 참여선 ' + fmt(need) + '세대';
-    $('toFill').style.width = Math.min(100, T.voted / total * 100) + '%';
+    const fillW = Math.min(100, T.voted / total * 100) + '%';
+    requestAnimationFrame(() => requestAnimationFrame(() => { $('toFill').style.width = fillW; }));
     $('toMarkPos').style.left = (need / total * 100) + '%';
     // 70% 도달선: 투표율(선거 세대 등록수 기준) 70%가 되는 세대수
     const goal = Math.ceil(T.registered * 0.7);
@@ -623,6 +631,11 @@
       : '가결은 참여 세대 중 <b>찬성이 ' + fmt(need) + '세대 이상</b>(전체 ' + fmt(total) + '세대의 과반수)일 때만 확정됩니다.<br>참여 세대가 ' + fmt(need) + '세대 미만이면 모두 찬성해도 가결되지 않습니다. (최소 ' + fmt(need - T.voted) + '세대 더 참여 필요)')
       + '<br>찬성·반대 결과는 개표 후 공고합니다.';
     box.hidden = false;
+  }
+  function whenSeen(el, fn){
+    if (!('IntersectionObserver' in window)) { fn(); return; }
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); requestAnimationFrame(() => requestAnimationFrame(fn)); } }, { threshold: 0.25 });
+    io.observe(el);
   }
   renderTurnout();
 
@@ -651,15 +664,17 @@
     s += '<line class="goal" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(70) + '" y2="' + y(70) + '"/>';
     s += '<text class="goal-label" x="' + (W - R + 4) + '" y="' + (y(70) + 3.5) + '">70%</text>';
     const d = pts.map((p, i) => (i ? 'L' : 'M') + x(p.t).toFixed(1) + ' ' + y(p.v).toFixed(1)).join(' ');
-    s += '<path class="area" d="' + d + ' L' + x(lastT).toFixed(1) + ' ' + y(0) + ' L' + x(start) + ' ' + y(0) + ' Z"/>';
-    s += '<path class="line" d="' + d + '"/>';
+    s += '<g class="rise" style="transform-origin:0 ' + y(0) + 'px"><path class="area" d="' + d + ' L' + x(lastT).toFixed(1) + ' ' + y(0) + ' L' + x(start) + ' ' + y(0) + ' Z"/>';
+    s += '<path class="line" d="' + d + '"/></g>';
     s += '<line class="cross" id="trendCross" y1="' + Tp + '" y2="' + (H - B) + '" visibility="hidden"/>';
+    s += '<g class="after">';
     pts.forEach(p => { if (!p.start) s += '<circle class="dot" cx="' + x(p.t) + '" cy="' + y(p.v) + '" r="4"/>'; });
     const lp = pts[pts.length - 1];
-    s += '<text class="val" x="' + (x(lp.t) + 7) + '" y="' + (y(lp.v) - 7) + '">' + lp.v.toFixed(1) + '%</text>';
+    s += '<text class="val" x="' + (x(lp.t) + 7) + '" y="' + (y(lp.v) - 7) + '">' + lp.v.toFixed(1) + '%</text></g>';
     s += '<rect id="trendHit" x="' + L + '" y="0" width="' + (W - L - R) + '" height="' + H + '" fill="transparent"/></svg>';
     $('trendPlot').innerHTML = s;
     box.hidden = false;
+    whenSeen(box, () => $('trendPlot').classList.add('play'));
 
     // hover / tap: snap to the nearest point
     const svg = $('trendPlot').querySelector('svg'), tip = $('trendTip'), cross = $('trendCross');
@@ -695,12 +710,16 @@
       const p = pct(v, n);
       h += '<div class="dong-row" title="' + nm + ' ' + v + '/' + n + '세대 참여 (' + p.toFixed(1) + '%)">'
          + '<span class="nm">' + nm + '</span>'
-         + '<span class="tr"><i style="width:' + w(p) + '%"></i></span>'
+         + '<span class="tr"><i data-w="' + w(p) + '"></i></span>'
          + '<span class="vl"><b>' + p.toFixed(1) + '%</b> ' + v + '/' + n + '</span></div>';
     });
     $('dongList').innerHTML = h;
     // dashed line for the whole-complex average, over the bar column (52px name + 8px gap ... 8px gap + 92px value)
     $('dongList').insertAdjacentHTML('beforeend', '<span class="dong-avg" style="left:calc(60px + (100% - 160px) * ' + (w(avg) / 100).toFixed(4) + ')"><span>단지 평균 ' + avg.toFixed(1) + '%</span></span>');
+    // grow bars once the section scrolls into view
+    const grow = () => { $('dongList').querySelectorAll('.tr i').forEach((el, i) => { el.style.transitionDelay = (i * 0.08) + 's'; el.style.width = el.dataset.w + '%'; });
+      const a = $('dongList').querySelector('.dong-avg'); if (a) a.classList.add('on'); };
+    whenSeen(box, grow);
     $('dongAt').textContent = fmtAt(DONG_AT) + ' 기준';
     $('dongNote').textContent = '막대 길이: 동별 전체 세대 중 참여 세대 비율 (0~' + SCALE + '%) · 합계 ' + vot + '/' + tot + '세대';
     box.hidden = false;
