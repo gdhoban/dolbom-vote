@@ -89,9 +89,11 @@
   .to-num b{display:block;font-size:19px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
   .to-num b em{font-style:normal;font-size:12px;font-weight:600;margin-left:1px;color:var(--ink-2)}
   .to-num.hl b{color:var(--brand)}
-  .to-bar{position:relative;height:10px;border-radius:999px;background:#eef0f3;margin:16px 0 6px}
+  .to-bar{position:relative;height:10px;border-radius:999px;background:#eef0f3;margin:16px 0 22px}
   .to-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--brand);transition:width .6s}
   .to-mark{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--red);left:50%}
+  .to-mark.goal{background:var(--ok)}
+  .to-mark.goal span{bottom:auto;top:100%;margin:2px 0 0;color:var(--ok)}
   .to-mark span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:700;color:var(--red);margin-bottom:2px}
   .to-note{font-size:12.5px;color:var(--ink-2);text-align:center;margin-top:8px}
   .to-note b{color:var(--red)}
@@ -107,6 +109,8 @@
   .trend-plot .area{fill:var(--brand);opacity:.08}
   .trend-plot .dot{fill:var(--brand);stroke:var(--card);stroke-width:2}
   .trend-plot .maj{stroke:var(--red);stroke-width:1.5;stroke-dasharray:4 3}
+  .trend-plot .goal{stroke:var(--ok);stroke-width:1.5;stroke-dasharray:4 3}
+  .trend-plot .goal-label{fill:var(--ok);font-size:10.5px;font-weight:700}
   .trend-plot .maj-label{fill:var(--red);font-size:10.5px;font-weight:700}
   .trend-plot .val{fill:var(--ink);font-size:11.5px;font-weight:800}
   .trend-plot .cross{stroke:var(--ink-3);stroke-width:1}
@@ -314,7 +318,7 @@
         <div class="to-num"><small>투표 참여 세대수</small><b id="toVoted">-</b></div>
         <div class="to-num hl"><small>투표율</small><b id="toRate">-</b></div>
       </div>
-      <div class="to-bar" aria-hidden="true"><i id="toFill" style="width:0"></i><span class="to-mark" id="toMarkPos"><span id="toMark">최소 참여선</span></span></div>
+      <div class="to-bar" aria-hidden="true"><i id="toFill" style="width:0"></i><span class="to-mark" id="toMarkPos"><span id="toMark">최소 참여선</span></span><span class="to-mark goal" id="toGoalPos"><span id="toGoal">70% 도달선</span></span></div>
       <p class="to-note" id="toNote"></p>
       <div class="trend" id="trend" hidden>
         <div class="trend-head"><b>투표율 추이</b><span>선거 세대 등록수 기준</span></div>
@@ -610,6 +614,10 @@
     $('toMark').textContent = '최소 참여선 ' + fmt(need) + '세대';
     $('toFill').style.width = Math.min(100, T.voted / total * 100) + '%';
     $('toMarkPos').style.left = (need / total * 100) + '%';
+    // 70% 도달선: 투표율(선거 세대 등록수 기준) 70%가 되는 세대수
+    const goal = Math.ceil(T.registered * 0.7);
+    $('toGoal').textContent = '70% 도달선 ' + fmt(goal) + '세대';
+    $('toGoalPos').style.left = (goal / total * 100) + '%';
     $('toNote').innerHTML = (T.voted >= need
       ? '참여 세대가 ' + fmt(need) + '세대를 넘었습니다. 다만 참여 세대 중 <b>찬성이 ' + fmt(need) + '세대 이상</b>이어야 가결됩니다.'
       : '가결은 참여 세대 중 <b>찬성이 ' + fmt(need) + '세대 이상</b>(전체 ' + fmt(total) + '세대의 과반수)일 때만 확정됩니다.<br>참여 세대가 ' + fmt(need) + '세대 미만이면 모두 찬성해도 가결되지 않습니다. (최소 ' + fmt(need - T.voted) + '세대 더 참여 필요)')
@@ -630,7 +638,7 @@
     // x range: from the vote start to a little past the latest point, never past the close
     const end = Math.min(P[0].end.getTime(), Math.max(start + 2 * hr, lastT + (lastT - start) * 0.25 + hr / 2));
     const maj = Math.floor(TOTAL / 2) + 1, majPct = maj / REGISTERED * 100;
-    const yMax = Math.max(60, Math.ceil((Math.max(...pts.map(p => p.v)) + 5) / 20) * 20);
+    const yMax = Math.max(80, Math.ceil((Math.max(...pts.map(p => p.v)) + 5) / 20) * 20);
     const x = t => L + (t - start) / (end - start) * (W - L - R);
     const y = v => Tp + (1 - v / yMax) * (H - Tp - B);
     const hh = t => { const d = new Date(t); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
@@ -640,6 +648,8 @@
     for (let i = 0; i <= 3; i++) { const t = start + (end - start) * i / 3; s += '<text class="axis" x="' + x(t) + '" y="' + (H - 6) + '" text-anchor="' + (i === 0 ? 'start' : i === 3 ? 'end' : 'middle') + '">' + hh(t) + '</text>'; }
     s += '<line class="maj" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(majPct) + '" y2="' + y(majPct) + '"/>';
     s += '<text class="maj-label" x="' + (W - R + 4) + '" y="' + (y(majPct) + 3.5) + '">과반수</text>';
+    s += '<line class="goal" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(70) + '" y2="' + y(70) + '"/>';
+    s += '<text class="goal-label" x="' + (W - R + 4) + '" y="' + (y(70) + 3.5) + '">70%</text>';
     const d = pts.map((p, i) => (i ? 'L' : 'M') + x(p.t).toFixed(1) + ' ' + y(p.v).toFixed(1)).join(' ');
     s += '<path class="area" d="' + d + ' L' + x(lastT).toFixed(1) + ' ' + y(0) + ' L' + x(start) + ' ' + y(0) + ' Z"/>';
     s += '<path class="line" d="' + d + '"/>';
