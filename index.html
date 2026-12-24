@@ -740,7 +740,9 @@
     const snap = DONG_HIST[idx];
     const tot = DONG_NAMES.reduce((a, d) => a + d[1], 0), vot = snap.v.reduce((a, v) => a + v, 0);
     const pct = (v, n) => Math.floor(v / n * 1000) / 10;
-    const SCALE = 60;                                   // bar length: 0 ~ 60%
+    // bar length: 0 ~ SCALE%, SCALE = 60 or the next 20% step above the highest building rate in any record
+    const maxP = Math.max(...DONG_HIST.flatMap(s => s.v.map((v, i) => v / DONG_NAMES[i][1] * 100)));
+    const SCALE = Math.min(100, Math.max(60, Math.ceil((maxP + 5) / 20) * 20));
     const w = p => Math.min(100, p / SCALE * 100);
     const avg = pct(vot, tot);
     let h = '';
