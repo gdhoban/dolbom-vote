@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>다함께돌봄센터 설치·운영 및 연장 돌봄 유치 찬반투표 안내</title>
+<title>다함께돌봄센터 설치·운영 및 연장돌봄 유치 찬반투표 안내</title>
 <meta name="description" content="검단호수공원역 호반써밋 · 전자투표 12/24(목) 10:00 ~ 12/25(금) 17:00 · 노크타운 앱 (1세대 1표)">
 <meta property="og:title" content="다함께돌봄센터 찬반투표 안내 · 검단호수공원역 호반써밋">
 <meta property="og:description" content="전자투표 12/24(목) 10:00 ~ 12/25(금) 17:00 · 노크타운 앱 (1세대 1표)">
@@ -232,8 +232,8 @@
       <span class="apt">검단호수공원역 호반써밋</span>
     </div>
     <span class="tag">입주자대표회의 제1기 제12차 의결 안건</span>
-    <h1>다함께돌봄센터 설치·운영 및<br>연장 돌봄 유치 찬반투표</h1>
-    <p class="lead">전체 입주자등 과반수 찬반투표를 실시합니다.<br>입주민 여러분의 많은 참여 부탁드립니다.</p>
+    <h1>다함께돌봄센터 설치·운영 및<br>연장돌봄 유치 찬반투표</h1>
+    <p class="lead">전체 입주자등의 과반수 찬성으로 결정하는 찬반투표를 실시합니다.<br>입주민 여러분의 많은 참여 부탁드립니다.</p>
     <div class="hero-links">
       <a href="#notices">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
@@ -266,7 +266,7 @@
   <div class="facts">
     <div class="fact"><small>투표 자격</small><b>전체 입주자등</b></div>
     <div class="fact"><small>투표권</small><b>1세대 1표</b></div>
-    <div class="fact"><small>가결 기준</small><b class="red">과반수 찬성</b></div>
+    <div class="fact"><small>가결 기준</small><b class="red">전체 입주자등의<br>과반수 찬성</b></div>
   </div>
 
   <section aria-labelledby="sch">
@@ -296,6 +296,11 @@
           <div class="arrow">→</div>
           <div><div class="d">12/25 (금)</div><div class="t">17:00</div></div>
         </div>
+      </div>
+      <div class="step minor" data-start="2026-12-25T17:00:00+09:00" data-end="2026-12-26T10:00:00+09:00">
+        <span class="pin"></span>
+        <div class="step-title">전자투표 개표 및 결과 공고</div>
+        <div class="step-date">12/25(금) 17:00 투표 마감 후</div>
       </div>
       <div class="step ext" data-start="2026-12-26T10:00:00+09:00" data-end="2026-12-27T17:00:00+09:00">
         <span class="pin"></span>
@@ -341,7 +346,7 @@
     </div>
     <div class="alt-row">
       <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M14 10h4M14 14h4"/></svg></span>
-      <div><h4>스마트폰 사용이 어려우신 경우</h4><p>신분증을 지참해 관리사무소를 방문하시면 투표를 도와드립니다. (선거인명부 확인 후 진행)</p></div>
+      <div><h4>스마트폰 사용이 어려우신 경우</h4><p>신분증을 지참해 관리사무소를 방문하시면 투표를 도와드립니다. (투표인 명부 확인 후 진행)</p></div>
     </div>
   </section>
 
@@ -436,6 +441,18 @@
     {start:new Date('2026-12-24T10:00:00+09:00'), end:new Date('2026-12-25T17:00:00+09:00')},
     {start:new Date('2026-12-26T10:00:00+09:00'), end:new Date('2026-12-27T17:00:00+09:00')}
   ];
+  // 개표 결과: 개표 후 아래 값 하나만 바꿔서 다시 올리면 화면이 결과에 맞게 바뀝니다.
+  // (RESULT_SET 값을 바꿉니다)
+  //   null         = 개표 전 (마감 후 '개표 결과는 공고로 안내' 표시)
+  //   'passed'     = 전자투표에서 가결 확정 (연장투표 없음)
+  //   'failed'     = 전자투표에서 부결 확정 (연장투표 없음)
+  //   'ext'        = 과반수 미달로 연장투표 실시
+  //   'ext-passed' / 'ext-failed' = 연장투표 결과 가결 / 부결
+  const RESULT_SET = null;
+  const q = new URLSearchParams(location.search);
+  const RESULT = RESULT_SET;
+  const TEST_NOW = q.get('now') ? new Date(q.get('now') + '+09:00') : null;
+  const T0 = Date.now();
   const $ = id => document.getElementById(id);
   const pad = n => String(n).padStart(2,'0');
   const steps = [...document.querySelectorAll('.step[data-start]')].map(el=>({
@@ -449,10 +466,15 @@
     $('cdM').textContent = pad(Math.floor(s%3600/60));
     $('cdS').textContent = pad(s%60);
   }
+  function dimExt(){ document.querySelectorAll('.step.ext').forEach(el=>{ el.style.opacity = '.4'; }); }
+  function done(badgeCls, badge, msg){
+    setBadge(badgeCls, badge); $('statusLabel').textContent = '';
+    $('countdown').style.display = 'none'; $('statusMsg').innerHTML = msg;
+  }
   function setBadge(cls, text){ $('badge').className = 'badge ' + cls; $('badgeText').textContent = text; }
 
   function tick(){
-    const now = new Date();
+    const now = TEST_NOW ? new Date(TEST_NOW.getTime() + (Date.now() - T0)) : new Date();
     steps.forEach(({el,s,e})=>{
       el.classList.toggle('is-now', now>=s && now<e);
       el.classList.toggle('is-done', now>=e);
@@ -468,21 +490,32 @@
       $('statusLabel').textContent = '마감까지';
       $('statusMsg').innerHTML = '지금 <strong>노크타운 앱</strong>에서 투표해 주세요';
       setCountdown(P[0].end - now);
+    } else if (RESULT === 'passed' || RESULT === 'failed'){
+      const ok = RESULT === 'passed';
+      done(ok ? 'live' : 'end', ok ? '가결 확정' : '부결 확정',
+        ok ? '전자투표 결과 전체 입주자등의 과반수 찬성으로 <strong>가결</strong>되었습니다.<br>연장투표는 실시하지 않습니다. 참여해 주셔서 감사합니다.'
+           : '전자투표 결과 <strong>부결</strong>되었습니다.<br>연장투표는 실시하지 않습니다. 참여해 주셔서 감사합니다.');
+      dimExt();
+      return false;
+    } else if (RESULT === 'ext-passed' || RESULT === 'ext-failed'){
+      const ok = RESULT === 'ext-passed';
+      done(ok ? 'live' : 'end', ok ? '가결 확정' : '부결 확정',
+        '연장투표 결과 <strong>' + (ok ? '가결' : '부결') + '</strong>되었습니다. 참여해 주셔서 감사합니다.');
+      return false;
+    } else if (RESULT !== 'ext' && now < P[1].end){
+      done('end', '전자투표 마감', '전자투표가 마감되었습니다.<br><strong>개표 결과</strong>는 공고로 안내해 드립니다.');
     } else if (now < P[1].start){
-      setBadge('end', '전자투표 마감');
+      setBadge('ext', '연장투표 예정');
       $('statusLabel').textContent = '연장투표 시작까지';
-      $('statusMsg').innerHTML = '과반수 미달 시 <strong>12월 26일(토) 오전 10시</strong>부터 연장투표';
+      $('statusMsg').innerHTML = '전체 입주자등의 과반수에 미달하여 <strong>12월 26일(토) 오전 10시</strong>부터 연장투표를 실시합니다';
       setCountdown(P[1].start - now);
     } else if (now < P[1].end){
-      setBadge('ext', '연장투표 기간');
+      setBadge('ext', '연장투표 진행 중');
       $('statusLabel').textContent = '마감까지';
-      $('statusMsg').innerHTML = '연장투표 실시 시 <strong>노크타운 앱</strong>에서 참여해 주세요';
+      $('statusMsg').innerHTML = '지금 <strong>노크타운 앱</strong>에서 연장투표에 참여해 주세요';
       setCountdown(P[1].end - now);
     } else {
-      setBadge('end', '투표 종료');
-      $('statusLabel').textContent = '';
-      $('countdown').style.display = 'none';
-      $('statusMsg').innerHTML = '투표가 모두 종료되었습니다. 참여해 주셔서 감사합니다.';
+      done('end', '투표 종료', '투표가 모두 종료되었습니다. 참여해 주셔서 감사합니다.');
       return false;
     }
     return true;
@@ -533,7 +566,7 @@
     ].join('\r\n');
     const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//dolbom-vote//KO','CALSCALE:GREGORIAN',
       ev('main',P[0],'다함께돌봄센터 찬반투표 (전자투표)','노크타운 앱 전자투표 (1세대 1표)'),
-      ev('ext', P[1],'다함께돌봄센터 찬반투표 (연장투표·필요 시)','전자투표에서 과반수 찬성 시 실시하지 않습니다.'),
+      ev('ext', P[1],'다함께돌봄센터 찬반투표 (연장투표·필요 시)','전자투표에서 전체 입주자등의 과반수 찬성 시 실시하지 않습니다.'),
       'END:VCALENDAR'].join('\r\n');
     const url = URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));
     const a = document.createElement('a'); a.href = url; a.download = '돌봄센터_찬반투표.ics';
