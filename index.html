@@ -146,6 +146,10 @@
   .hist td b{color:var(--ink)}
   .hist .up{color:var(--ok)}
 
+  .dong-hist{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-top:6px}
+  .dong-hist button{border:1px solid #e3e6eb;background:var(--card);color:var(--ink-2);font:inherit;font-size:12px;padding:5px 10px;border-radius:999px;cursor:pointer;font-variant-numeric:tabular-nums}
+  .dong-hist button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+
   /* Key facts */
   .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
   .fact{background:var(--card);border-radius:16px;padding:14px 10px;text-align:center}
@@ -349,6 +353,8 @@
         <div class="trend-head"><b>동별 참여 현황</b><span id="dongAt"></span></div>
         <div class="dong-list" id="dongList"></div>
         <p class="dong-note" id="dongNote"></p>
+        <button class="hist-btn" id="dongHistBtn" type="button" aria-expanded="false" aria-controls="dongHist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>업데이트 시간별 보기</span></button>
+        <div class="dong-hist" id="dongHist" hidden></div>
       </div>
     </div>
   </div>
@@ -543,10 +549,12 @@
   ];
   const last = HISTORY[HISTORY.length - 1];
   // 동별 참여 현황 (찬반은 표시하지 않음): [동, 전체 세대수, 참여 세대수]
-  const DONG_AT = '2026-12-24T12:20';
-  const DONG = [
-    ['5401동', 114, 52], ['5402동', 110, 51], ['5403동', 134, 64], ['5404동', 134, 62],
-    ['5405동', 134, 54], ['5406동', 116, 50], ['5407동', 114, 44],
+  const DONG_NAMES = [['5401동', 114], ['5402동', 110], ['5403동', 134], ['5404동', 134], ['5405동', 134], ['5406동', 116], ['5407동', 114]];
+  // 동별 참여 세대수 기록 (투표참여자 명단 PDF 기준, 5401~5407동 순서). 새 명단이 오면 맨 아래에 한 줄 추가
+  const DONG_HIST = [
+    { t: '2026-12-24T10:24', v: [31, 30, 44, 35, 29, 28, 23] },
+    { t: '2026-12-24T10:55', v: [43, 40, 57, 52, 39, 39, 33] },
+    { t: '2026-12-24T12:20', v: [52, 51, 64, 62, 54, 50, 44] },
   ];
   const fmtAt = s => { const d = new Date(s + ':00+09:00'); const w = '일월화수목금토'[d.getDay()];
     return (d.getMonth()+1) + '월 ' + d.getDate() + '일(' + w + ') ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
@@ -722,17 +730,18 @@
     btn.addEventListener('click', () => { const open = box.hidden; box.hidden = !open; btn.setAttribute('aria-expanded', open); });
   })();
 
-  function renderDong(){
+  function renderDong(idx, replay){
     const box = $('dong');
-    if (!DONG.length) { box.hidden = true; return; }
-    const tot = DONG.reduce((a, d) => a + d[1], 0), vot = DONG.reduce((a, d) => a + d[2], 0);
+    if (!DONG_HIST.length) { box.hidden = true; return; }
+    const snap = DONG_HIST[idx];
+    const tot = DONG_NAMES.reduce((a, d) => a + d[1], 0), vot = snap.v.reduce((a, v) => a + v, 0);
     const pct = (v, n) => Math.floor(v / n * 1000) / 10;
     const SCALE = 60;                                   // bar length: 0 ~ 60%
     const w = p => Math.min(100, p / SCALE * 100);
     const avg = pct(vot, tot);
     let h = '';
-    DONG.forEach(([nm, n, v]) => {
-      const p = pct(v, n);
+    DONG_NAMES.forEach(([nm, n], i) => {
+      const v = snap.v[i], p = pct(v, n);
       h += '<div class="dong-row" title="' + nm + ' ' + v + '/' + n + '세대 참여 (' + p.toFixed(1) + '%)">'
          + '<span class="nm">' + nm + '</span>'
          + '<span class="tr"><i data-w="' + w(p) + '"></i></span>'
@@ -741,15 +750,24 @@
     $('dongList').innerHTML = h;
     // dashed line for the whole-complex average, over the bar column (52px name + 8px gap ... 8px gap + 92px value)
     $('dongList').insertAdjacentHTML('beforeend', '<span class="dong-avg" style="left:calc(60px + (100% - 160px) * ' + (w(avg) / 100).toFixed(4) + ')"><span>단지 평균 ' + avg.toFixed(1) + '%</span></span>');
-    // grow bars once the section scrolls into view
+    // grow bars from empty
     const grow = () => { $('dongList').querySelectorAll('.tr i').forEach((el, i) => { el.style.transitionDelay = (i * 0.08) + 's'; el.style.width = el.dataset.w + '%'; });
       const a = $('dongList').querySelector('.dong-avg'); if (a) a.classList.add('on'); };
-    whenSeen(box, grow);
-    $('dongAt').textContent = fmtAt(DONG_AT) + ' 기준';
+    if (replay) requestAnimationFrame(() => requestAnimationFrame(grow)); else whenSeen(box, grow);
+    $('dongAt').textContent = fmtAt(snap.t) + ' 기준';
     $('dongNote').textContent = '막대 길이: 동별 전체 세대 중 참여 세대 비율 (0~' + SCALE + '%) · 합계 ' + vot + '/' + tot + '세대';
+    $('dongHist').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === idx));
     box.hidden = false;
   }
-  renderDong();
+  // 동별 업데이트 시간 선택: 누르면 그 시각의 막대가 다시 차오름
+  (function(){
+    const btn = $('dongHistBtn'), list = $('dongHist');
+    list.innerHTML = DONG_HIST.map((s, i) => ({ s, i })).reverse()
+      .map(({ s, i }) => '<button type="button" data-i="' + i + '" aria-pressed="false">' + fmtAt(s.t).replace(/^\d+월 /, '').replace(/\(.\) /, ' ') + '</button>').join('');
+    list.addEventListener('click', e => { const b = e.target.closest('button'); if (b) renderDong(+b.dataset.i, true); });
+    btn.addEventListener('click', () => { const open = list.hidden; list.hidden = !open; btn.setAttribute('aria-expanded', open); });
+  })();
+  renderDong(DONG_HIST.length - 1);
   if (tick()) { const t = setInterval(()=>{ if(!tick()) clearInterval(t); }, 1000); }
 
   // Toast
