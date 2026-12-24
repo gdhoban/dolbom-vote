@@ -127,6 +127,8 @@
   .dong-row .nm{font-size:13px;font-weight:700}
   .dong-row .tr{position:relative;height:14px;background:#eef0f3;border-radius:4px}
   .dong-row .tr i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--brand);border-radius:4px;transition:width 1s cubic-bezier(.22,1,.36,1)}
+  .dong-row .top{position:absolute;top:50%;font-size:15px;line-height:1;transform:translateY(-50%) scale(.4);opacity:0;transition:opacity .3s ease 1.3s,transform .4s cubic-bezier(.34,1.56,.64,1) 1.3s}
+  .dong-row .top.on{opacity:1;transform:translateY(-50%) scale(1)}
   .dong-avg{opacity:0;transition:opacity .4s ease 1.2s}
   .dong-avg.on{opacity:1}
   .dong-row .vl{font-size:12px;color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -549,6 +551,7 @@
     { t: '2026-12-24T12:20', voted: 377 },
     { t: '2026-12-24T13:31', voted: 429 },
     { t: '2026-12-24T15:16', voted: 484 },
+    { t: '2026-12-24T18:21', voted: 520 },
   ];
   const last = HISTORY[HISTORY.length - 1];
   // 동별 참여 현황 (찬반은 표시하지 않음): [동, 전체 세대수, 참여 세대수]
@@ -560,6 +563,7 @@
     { t: '2026-12-24T12:20', v: [52, 51, 64, 62, 54, 50, 44] },
     { t: '2026-12-24T13:31', v: [62, 57, 71, 71, 60, 56, 52] },
     { t: '2026-12-24T15:16', v: [67, 67, 81, 75, 67, 67, 60] },
+    { t: '2026-12-24T18:21', v: [74, 69, 84, 82, 74, 72, 65] },
   ];
   const fmtAt = s => { const d = new Date(s + ':00+09:00'); const w = '일월화수목금토'[d.getDay()];
     return (d.getMonth()+1) + '월 ' + d.getDate() + '일(' + w + ') ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
@@ -747,11 +751,12 @@
     const w = p => Math.min(100, p / SCALE * 100);
     const avg = pct(vot, tot);
     let h = '';
+    const topP = Math.max(...DONG_NAMES.map(([, n], i) => pct(snap.v[i], n)));
     DONG_NAMES.forEach(([nm, n], i) => {
       const v = snap.v[i], p = pct(v, n);
       h += '<div class="dong-row" title="' + nm + ' ' + v + '/' + n + '세대 참여 (' + p.toFixed(1) + '%)">'
          + '<span class="nm">' + nm + '</span>'
-         + '<span class="tr"><i data-w="' + w(p) + '"></i></span>'
+         + '<span class="tr"><i data-w="' + w(p) + '"></i>' + (p === topP ? '<span class="top" style="left:calc(' + w(p) + '% + 3px)" title="참여율 1위" aria-label="참여율 1위">👍</span>' : '') + '</span>'
          + '<span class="vl"><b>' + p.toFixed(1) + '%</b> ' + v + '/' + n + '</span></div>';
     });
     $('dongList').innerHTML = h;
@@ -759,7 +764,8 @@
     $('dongList').insertAdjacentHTML('beforeend', '<span class="dong-avg" style="left:calc(60px + (100% - 160px) * ' + (w(avg) / 100).toFixed(4) + ')"><span>단지 평균 ' + avg.toFixed(1) + '%</span></span>');
     // grow bars from empty
     const grow = () => { $('dongList').querySelectorAll('.tr i').forEach((el, i) => { el.style.transitionDelay = (i * 0.08) + 's'; el.style.width = el.dataset.w + '%'; });
-      const a = $('dongList').querySelector('.dong-avg'); if (a) a.classList.add('on'); };
+      const a = $('dongList').querySelector('.dong-avg'); if (a) a.classList.add('on');
+      $('dongList').querySelectorAll('.top').forEach(t => t.classList.add('on')); };
     if (replay) requestAnimationFrame(() => requestAnimationFrame(grow)); else whenSeen(box, grow);
     $('dongAt').textContent = fmtAt(snap.t) + ' 기준';
     $('dongNote').textContent = '막대 길이: 동별 전체 세대 중 참여 세대 비율 (0~' + SCALE + '%) · 합계 ' + vot + '/' + tot + '세대';
