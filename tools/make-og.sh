@@ -10,11 +10,13 @@ DATA=$(perl -0777 -ne '
   my ($n)=/const DONG_NAMES = \[(.*?)\];/s; my @n=$n=~/\[\x27([^\x27]+)\x27, (\d+)\]/g;
   my ($g)=/const DONG_HIST = \[(.*?)\n  \];/s; my @g=$g=~/t: \x27([^\x27]+)\x27, v: \[([^\]]+)\]/g;
   die "HISTORY 와 DONG_HIST 의 마지막 시각이 다릅니다\n" if $h[-2] ne $g[-2];
+  my ($y,$o)=/const VOTES = \{ yes: (\d+), no: (\d+) \}/; my $r=defined $y ? ",yes:$y,no:$o" : "";
   my @v=split /, */,$g[-1]; my @d; while(my($a,$b)=splice(@n,0,2)){ push @d,"[\"$a\",$b,".shift(@v)."]" }
-  print "{t:\"$h[-2]\",voted:$h[-1],total:$T,registered:$R,dong:[".join(",",@d)."]}";
+  print "{t:\"$h[-2]\",voted:$h[-1],total:$T,registered:$R$r,dong:[".join(",",@d)."]}";
 ' index.html)
 STAMP=$(echo "$DATA" | sed -E 's/^\{t:"[0-9]{4}-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}).*/\1\2-\3\4/')
-OUT="assets/og-status-$STAMP.png"
+KIND=status; case "$DATA" in *,yes:*) KIND=result;; esac
+OUT="assets/og-$KIND-$STAMP.png"
 TMPD=$(mktemp -d); trap 'rm -rf "$TMPD"' EXIT
 DATA="$DATA" perl -pe 's{/\*DATA\*/null}{$ENV{DATA}}' tools/og.html > "$TMPD/og.html"
 for B in "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" "/c/Program Files/Google/Chrome/Application/chrome.exe"; do [ -x "$B" ] && break; done

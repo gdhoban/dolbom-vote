@@ -24,9 +24,9 @@ h1{color:#fff;font-size:50px;font-weight:800;line-height:1.25;margin-top:2px}
 .row b{text-align:right;font-variant-numeric:tabular-nums}
 </style></head><body>
 <div class="org">검단호수공원역 호반써밋 선거관리위원회</div>
-<h1>다함께돌봄센터 찬반투표 현황</h1>
+<h1 id="h">다함께돌봄센터 찬반투표 현황</h1>
 <div class="card"><div>
-<div class="lab">투표율<span id="at"></span></div>
+<div class="lab"><b id="lab">투표율</b><span id="at"></span></div>
 <div class="rate" id="rate"></div><div class="cnt" id="cnt"></div>
 <div class="bar"><i id="fill"></i><span class="mk maj" id="maj"><span></span></span><span class="mk goal" id="goal"><span>70% 도달선</span></span></div>
 </div><div><div class="lab">동별 참여율</div><div class="rows" id="rows"></div></div></div>
@@ -40,6 +40,13 @@ $('cnt').innerHTML = D.voted + '세대 참여 <i>/ ' + D.registered + '세대</i
 $('fill').style.width = D.voted / D.total * 100 + '%';
 $('maj').style.left = need / D.total * 100 + '%'; $('maj').firstElementChild.textContent = '최소 참여선 ' + need + '세대';
 $('goal').style.left = goal / D.total * 100 + '%';
+// 찬반 결과가 있으면 투표 참여자 기준 찬성률을 크게, 선거인 기준은 아래에 작게
+if (D.yes) {
+  $('h').textContent = '다함께돌봄센터 찬반투표 결과'; $('lab').textContent = '참여자 기준 찬성';
+  $('rate').innerHTML = cut(D.yes, D.yes + D.no) + '<em>%</em>';
+  $('cnt').innerHTML = '찬성 ' + D.yes + '세대 <i>· 반대 ' + D.no + '세대</i>';
+  $('fill').parentNode.outerHTML = '<div style="margin-top:26px;padding:16px 20px;border-radius:16px;background:#eff4ff;font-size:25px;font-weight:700;line-height:1.5">과반 찬성으로 가결<br><span style="font-weight:500;color:#4b5563">선거인 기준 찬성 ' + cut(D.yes, D.registered) + '% · 투표율 ' + cut(D.voted, D.registered) + '%</span></div>';
+}
 const max = Math.max(...D.dong.map(([, n, v]) => v / n * 100)), S = Math.min(100, Math.max(60, Math.ceil((max + 5) / 20) * 20));
 $('rows').innerHTML = D.dong.map(([nm, n, v]) => '<div class="row"><span>' + nm + '</span><div style="width:100%"><i style="width:' + v / n * 100 / S * 100 + '%"></i></div><b>' + cut(v, n) + '%</b></div>').join('');
 </script></body></html>

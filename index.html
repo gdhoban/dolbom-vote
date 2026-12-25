@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>다함께돌봄센터 설치·운영 및 연장돌봄 유치 찬반투표 안내</title>
 <meta name="description" content="검단호수공원역 호반써밋 · 전자투표 12/24(목) 10:00 ~ 12/25(금) 17:00 · 노크타운 앱 (1세대 1표)">
-<meta property="og:title" content="다함께돌봄센터 찬반투표 안내 · 검단호수공원역 호반써밋 선거관리위원회">
-<meta property="og:description" content="전자투표 12/24(목) 10:00 ~ 12/25(금) 17:00 · 노크타운 앱 (1세대 1표)">
-<meta property="og:image" content="https://gdhoban.github.io/dolbom-vote/assets/og-status-1225-1700.png">
+<meta property="og:title" content="다함께돌봄센터 찬반투표 결과 · 검단호수공원역 호반써밋 선거관리위원회">
+<meta property="og:description" content="과반 찬성으로 가결 · 투표 참여자 기준 찬성 88.2% (535세대) · 선거인 기준 찬성 62.6%">
+<meta property="og:image" content="https://gdhoban.github.io/dolbom-vote/assets/og-result-1225-1700.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="theme-color" content="#0f2a5c">
@@ -79,6 +79,27 @@
   .cd span{font-size:12px;color:var(--ink-2)}
   .status-msg{margin-top:14px;font-size:14.5px;color:var(--ink-2);text-align:center}
   .status-msg strong{color:var(--ink)}
+
+  /* 찬반 결과: 투표 참여자 기준을 크게, 선거인 기준을 작게 */
+  .res{margin-top:16px}
+  .res-main{background:var(--navy);color:#fff;border-radius:18px;padding:18px 18px 16px}
+  .res-cap{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .res-cap b{font-size:15px;font-weight:800;letter-spacing:-.02em}
+  .res-cap span{font-size:12px;opacity:.75}
+  .res-yes{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:8px}
+  .res-yes strong{font-size:54px;line-height:1.1;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .res-yes span{font-size:16px;font-weight:700}
+  .res-bar{position:relative;height:14px;border-radius:999px;background:#5b6f97;margin-top:12px}
+  .res-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:#60a5fa}
+  .res-leg{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;font-weight:600}
+  .res-sub{margin-top:8px;background:var(--bg);border-radius:16px;padding:13px 16px}
+  .res-sub .res-cap b{font-size:13px;color:var(--ink-2)}
+  .res-sub .res-cap span{color:var(--ink-2);opacity:1}
+  .res-row{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:13px;color:var(--ink-2)}
+  .res-row b{color:var(--ink);font-size:15px}
+  .res-sub .res-bar{height:8px;background:#dfe3ea;margin-top:8px}
+  .res-sub .res-bar i{background:var(--brand)}
+  .res-note{font-size:12px;color:var(--ink-2);margin-top:8px}
 
   /* Turnout */
   .turnout{margin-top:16px;padding-top:16px;border-top:1px solid #eef0f3}
@@ -334,7 +355,7 @@
     </div>
     <span class="tag">입주자대표회의 제1기 제12차 의결 안건</span>
     <h1>다함께돌봄센터 설치·운영 및<br>연장돌봄 유치 찬반투표</h1>
-    <p class="lead">전체 입주자등의 과반수 찬성으로 결정하는 찬반투표를 실시합니다.<br>입주민 여러분의 많은 참여 부탁드립니다.</p>
+    <p class="lead">전체 입주자등의 과반수 찬성으로 가결되었습니다.<br>참여해 주신 입주민 여러분께 감사드립니다.</p>
     <div class="hero-links">
       <a href="#notices">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
@@ -362,6 +383,7 @@
       <div class="cd"><b id="cdS">00</b><span>초</span></div>
     </div>
     <p class="status-msg" id="statusMsg"><strong>12월 24일(목) 오전 10시</strong> 투표 시작</p>
+    <div class="res" id="result" hidden></div>
     <div class="turnout" id="turnout" hidden>
       <div class="to-head"><b>투표 현황</b><span class="to-time" id="toTime"></span></div>
       <div class="to-nums">
@@ -430,7 +452,7 @@
       </div>
       <div class="step ext" data-start="2026-12-26T10:00:00+09:00" data-end="2026-12-27T17:00:00+09:00">
         <span class="pin"></span>
-        <div class="step-title">연장투표 <span class="chip">필요 시</span></div>
+        <div class="step-title">연장투표 <span class="chip">실시 안 함</span></div>
         <div class="when">
           <div><div class="d">12/26 (토)</div><div class="t">10:00</div></div>
           <div class="arrow">→</div>
@@ -446,7 +468,7 @@
 
     <div class="note">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
-      <span>전자투표에서 전체 입주자등 <b>과반수 찬성</b> 시 연장투표는 실시하지 않습니다.</span>
+      <span>전자투표에서 전체 입주자등 <b>과반수가 찬성</b>하여 연장투표는 실시하지 않습니다.</span>
     </div>
   </section>
 
@@ -577,7 +599,9 @@
   //   'failed'     = 전자투표에서 부결 확정 (연장투표 없음)
   //   'ext'        = 과반수 미달로 연장투표 실시
   //   'ext-passed' / 'ext-failed' = 연장투표 결과 가결 / 부결
-  const RESULT_SET = null;
+  const RESULT_SET = 'passed';
+  // 개표 결과 찬성·반대 세대수 (null 로 두면 찬반 숫자가 숨겨집니다)
+  const VOTES = { yes: 535, no: 71 };
   const q = new URLSearchParams(location.search);
   const RESULT = RESULT_SET;
   // 투표 현황: 노크타운 숫자를 옮겨 적고 기준 시각을 바꿔서 다시 올립니다. (voted 를 null 로 두면 현황이 숨겨집니다)
@@ -635,7 +659,7 @@
     $('cdM').textContent = pad(Math.floor(s%3600/60));
     $('cdS').textContent = pad(s%60);
   }
-  function dimExt(){ document.querySelectorAll('.step.ext').forEach(el=>{ el.style.opacity = '.4'; }); }
+  function dimExt(){ document.querySelectorAll('.step.ext').forEach(el=>{ el.style.opacity = '.4'; el.classList.remove('is-now'); }); }
   function done(badgeCls, badge, msg){
     setBadge(badgeCls, badge); $('statusLabel').textContent = '';
     $('countdown').style.display = 'none'; $('statusMsg').innerHTML = msg;
@@ -661,8 +685,8 @@
       setCountdown(P[0].end - now);
     } else if (RESULT === 'passed' || RESULT === 'failed'){
       const ok = RESULT === 'passed';
-      done(ok ? 'live' : 'end', ok ? '가결 확정' : '부결 확정',
-        ok ? '전자투표 결과 전체 입주자등의 과반수 찬성으로 <strong>가결</strong>되었습니다.<br>연장투표는 실시하지 않습니다. 참여해 주셔서 감사합니다.'
+      done(ok ? 'live' : 'end', ok ? '과반 찬성 · 가결' : '부결 확정',
+        ok ? '전체 입주자등의 <strong>과반수 찬성으로 가결</strong>되었습니다.<br>연장투표는 실시하지 않습니다. 참여해 주셔서 감사합니다.'
            : '전자투표 결과 <strong>부결</strong>되었습니다.<br>연장투표는 실시하지 않습니다. 참여해 주셔서 감사합니다.');
       dimExt();
       return false;
@@ -689,6 +713,26 @@
     }
     return true;
   }
+  // 찬반 결과: VOTES 가 있고 RESULT_SET 이 정해졌을 때만 표시
+  function renderResult(){
+    const box = $('result');
+    if (!VOTES || !RESULT || !TURNOUT) { box.hidden = true; return; }
+    const cut = (v, n) => (Math.floor(v / n * 1000) / 10).toFixed(1) + '%';
+    const fmt = n => n.toLocaleString('ko-KR');
+    const cast = VOTES.yes + VOTES.no, need = Math.floor(TOTAL / 2) + 1;
+    box.innerHTML =
+      '<div class="res-main"><div class="res-cap"><b>투표 참여자 기준</b><span>참여 ' + fmt(cast) + '세대</span></div>'
+      + '<div class="res-yes"><span>찬성</span><strong>' + cut(VOTES.yes, cast) + '</strong></div>'
+      + '<div class="res-bar" aria-hidden="true"><i style="width:' + VOTES.yes / cast * 100 + '%"></i></div>'
+      + '<div class="res-leg"><span>찬성 ' + fmt(VOTES.yes) + '세대</span><span>반대 ' + fmt(VOTES.no) + '세대 (' + cut(VOTES.no, cast) + ')</span></div></div>'
+      + '<div class="res-sub"><div class="res-cap"><b>선거인 기준</b><span>전체 ' + fmt(REGISTERED) + '세대</span></div>'
+      + '<div class="res-row"><span>찬성 <b>' + cut(VOTES.yes, REGISTERED) + '</b> ' + fmt(VOTES.yes) + '세대</span><span>반대 <b>' + cut(VOTES.no, REGISTERED) + '</b> ' + fmt(VOTES.no) + '세대</span></div>'
+      + '<div class="res-bar" aria-hidden="true"><i style="width:' + VOTES.yes / REGISTERED * 100 + '%"></i></div>'
+      + (VOTES.yes >= need ? '<p class="res-note">가결 기준인 찬성 ' + fmt(need) + '세대(전체 입주자등의 과반수)를 넘었습니다.</p>' : '') + '</div>';
+    box.hidden = false;
+  }
+  renderResult();
+
   function renderTurnout(){
     const T = TURNOUT, box = $('turnout');
     if (!T || T.voted == null || !T.registered) { box.hidden = true; return; }
@@ -708,7 +752,8 @@
     const goal = Math.ceil(T.registered * 0.7);
     $('toGoal').textContent = '70% 도달선 ' + fmt(goal) + '세대';
     $('toGoalPos').style.left = (goal / total * 100) + '%';
-    $('toNote').innerHTML = (T.voted >= need
+    if (VOTES && RESULT) $('toNote').textContent = '전자투표가 마감되어 집계된 최종 참여 현황입니다.';
+    else $('toNote').innerHTML = (T.voted >= need
       ? '참여 세대가 최소 참여선(' + fmt(need) + '세대)에 도달했습니다. 다만 참여 세대 중 <b>찬성이 ' + fmt(need) + '세대 이상</b>이어야 가결됩니다.'
       : '가결은 참여 세대 중 <b>찬성이 ' + fmt(need) + '세대 이상</b>(전체 ' + fmt(total) + '세대의 과반수)일 때만 확정됩니다.<br>참여 세대가 ' + fmt(need) + '세대 미만이면 모두 찬성해도 가결되지 않습니다. (최소 ' + fmt(need - T.voted) + '세대 더 참여 필요)')
       + '<br>찬성·반대 결과는 개표 후 공고합니다.';
