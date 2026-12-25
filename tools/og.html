@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><title>미리보기 이미지 틀</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1200px;height:630px;overflow:hidden;font-family:Pretendard,"Malgun Gothic",sans-serif;color:#111827;background:linear-gradient(155deg,#0b1f45,#0f2a5c 45%,#1d4ed8);padding:34px 44px 40px;letter-spacing:-.02em}
+.org{color:#fff;opacity:.85;font-size:27px;font-weight:600}
+h1{color:#fff;font-size:50px;font-weight:800;line-height:1.25;margin-top:2px}
+.card{display:grid;grid-template-columns:510px 1fr;gap:44px;background:#fff;border-radius:28px;margin-top:22px;height:426px;padding:28px 36px}
+.lab{display:flex;justify-content:space-between;align-items:baseline;font-size:26px;font-weight:700}
+.lab span{font-size:21px;font-weight:500;color:#6b7280}
+.rate{font-size:142px;font-weight:800;line-height:1.1;color:#1d4ed8;letter-spacing:-.04em;margin-top:4px}
+.rate em{font-style:normal;font-size:70px;margin-left:4px}
+.cnt{font-size:31px;font-weight:700}.cnt i{font-style:normal;color:#6b7280;font-weight:500}
+.bar{position:relative;height:22px;border-radius:99px;background:#e8ebf0;margin-top:50px}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#1d4ed8}
+.mk{position:absolute;top:-8px;bottom:-8px;width:4px}
+.mk span{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:21px;font-weight:700}
+.maj{background:#dc2626}.maj span{color:#dc2626;bottom:100%}
+.goal{background:#059669}.goal span{color:#059669;top:100%}
+.rows{display:flex;flex-direction:column;justify-content:space-between;height:308px;margin-top:20px}
+.row{display:grid;grid-template-columns:86px 1fr 86px;align-items:center;gap:12px;font-size:25px;font-weight:700}
+.row div{height:24px;border-radius:7px;background:#e8ebf0;overflow:hidden}.row div i{display:block;height:100%;background:#1d4ed8;border-radius:7px}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+</style></head><body>
+<div class="org">검단호수공원역 호반써밋 선거관리위원회</div>
+<h1>다함께돌봄센터 찬반투표 현황</h1>
+<div class="card"><div>
+<div class="lab">투표율<span id="at"></span></div>
+<div class="rate" id="rate"></div><div class="cnt" id="cnt"></div>
+<div class="bar"><i id="fill"></i><span class="mk maj" id="maj"><span></span></span><span class="mk goal" id="goal"><span>70% 도달선</span></span></div>
+</div><div><div class="lab">동별 참여율</div><div class="rows" id="rows"></div></div></div>
+<script>
+const D = /*DATA*/null;
+const $ = i => document.getElementById(i), cut = (v, n) => (Math.floor(v / n * 1000) / 10).toFixed(1);
+const need = Math.floor(D.total / 2) + 1, goal = Math.ceil(D.registered * .7), d = new Date(D.t + ':00+09:00');
+$('at').textContent = (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + D.t.slice(11) + ' 기준';
+$('rate').innerHTML = cut(D.voted, D.registered) + '<em>%</em>';
+$('cnt').innerHTML = D.voted + '세대 참여 <i>/ ' + D.registered + '세대</i>';
+$('fill').style.width = D.voted / D.total * 100 + '%';
+$('maj').style.left = need / D.total * 100 + '%'; $('maj').firstElementChild.textContent = '최소 참여선 ' + need + '세대';
+$('goal').style.left = goal / D.total * 100 + '%';
+const max = Math.max(...D.dong.map(([, n, v]) => v / n * 100)), S = Math.min(100, Math.max(60, Math.ceil((max + 5) / 20) * 20));
+$('rows').innerHTML = D.dong.map(([nm, n, v]) => '<div class="row"><span>' + nm + '</span><div style="width:100%"><i style="width:' + v / n * 100 / S * 100 + '%"></i></div><b>' + cut(v, n) + '%</b></div>').join('');
+</script></body></html>
