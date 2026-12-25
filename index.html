@@ -552,6 +552,7 @@
     { t: '2026-12-24T13:31', voted: 429 },
     { t: '2026-12-24T15:16', voted: 484 },
     { t: '2026-12-24T18:21', voted: 520 },
+    { t: '2026-12-25T10:51', voted: 559 },
   ];
   const last = HISTORY[HISTORY.length - 1];
   // 동별 참여 현황 (찬반은 표시하지 않음): [동, 전체 세대수, 참여 세대수]
@@ -564,6 +565,7 @@
     { t: '2026-12-24T13:31', v: [62, 57, 71, 71, 60, 56, 52] },
     { t: '2026-12-24T15:16', v: [67, 67, 81, 75, 67, 67, 60] },
     { t: '2026-12-24T18:21', v: [74, 69, 84, 82, 74, 72, 65] },
+    { t: '2026-12-25T10:51', v: [78, 75, 93, 86, 80, 77, 70] },
   ];
   const fmtAt = s => { const d = new Date(s + ':00+09:00'); const w = '일월화수목금토'[d.getDay()];
     return (d.getMonth()+1) + '월 ' + d.getDate() + '일(' + w + ') ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
@@ -684,7 +686,8 @@
     const yMax = Math.max(80, Math.ceil((Math.max(...pts.map(p => p.v)) + 5) / 20) * 20);
     const x = t => L + (t - start) / (end - start) * (W - L - R);
     const y = v => Tp + (1 - v / yMax) * (H - Tp - B);
-    const hh = t => { const d = new Date(t); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
+    const multiDay = new Date(lastT).getDate() !== new Date(start).getDate();
+    const hh = t => { const d = new Date(t); return (multiDay ? d.getDate() + '일 ' : '') + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
     let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="투표율 추이 그래프">';
     for (let v = 0; v <= yMax; v += 20) s += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text class="axis" x="' + (L - 6) + '" y="' + (y(v) + 3.5) + '" text-anchor="end">' + v + '%</text>';
     // time ticks: 4 evenly spaced labels
