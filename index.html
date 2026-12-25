@@ -7,7 +7,7 @@
 <meta name="description" content="검단호수공원역 호반써밋 · 전자투표 12/24(목) 10:00 ~ 12/25(금) 17:00 · 노크타운 앱 (1세대 1표)">
 <meta property="og:title" content="다함께돌봄센터 찬반투표 안내 · 검단호수공원역 호반써밋 선거관리위원회">
 <meta property="og:description" content="전자투표 12/24(목) 10:00 ~ 12/25(금) 17:00 · 노크타운 앱 (1세대 1표)">
-<meta property="og:image" content="https://gdhoban.github.io/dolbom-vote/assets/og-status-1225-1347.png">
+<meta property="og:image" content="https://gdhoban.github.io/dolbom-vote/assets/og-status-1225-1649.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="theme-color" content="#0f2a5c">
@@ -125,7 +125,7 @@
 
   .dong{margin-top:18px}
   .dong-list{margin-top:22px;position:relative}
-  .dong-row{display:grid;grid-template-columns:52px 1fr 92px;align-items:center;gap:8px;padding:4px 0}
+  .dong-row{display:grid;grid-template-columns:52px 1fr 98px;align-items:center;gap:8px;padding:4px 0}
   .dong-row .nm{font-size:13px;font-weight:700}
   .dong-row .tr{position:relative;height:14px;background:#eef0f3;border-radius:4px}
   .dong-row .tr i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--brand);border-radius:4px;transition:width 1s cubic-bezier(.22,1,.36,1)}
@@ -596,6 +596,7 @@
     { t: '2026-12-24T18:21', voted: 520 },
     { t: '2026-12-25T10:51', voted: 559 },
     { t: '2026-12-25T13:47', voted: 578 },
+    { t: '2026-12-25T16:49', voted: 602 },
   ];
   const last = HISTORY[HISTORY.length - 1];
   // 동별 참여 현황 (찬반은 표시하지 않음): [동, 전체 세대수, 참여 세대수]
@@ -610,6 +611,7 @@
     { t: '2026-12-24T18:21', v: [74, 69, 84, 82, 74, 72, 65] },
     { t: '2026-12-25T10:51', v: [78, 75, 93, 86, 80, 77, 70] },
     { t: '2026-12-25T13:47', v: [78, 77, 96, 91, 84, 79, 73] },
+    { t: '2026-12-25T16:49', v: [82, 79, 100, 94, 87, 81, 79] },
   ];
   const fmtAt = s => { const d = new Date(s + ':00+09:00'); const w = '일월화수목금토'[d.getDay()];
     return (d.getMonth()+1) + '월 ' + d.getDate() + '일(' + w + ') ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
@@ -795,7 +797,7 @@
     const pct = (v, n) => Math.floor(v / n * 1000) / 10;
     // bar length: 0 ~ SCALE%, SCALE = 60 or the next 20% step above the highest building rate in any record
     const maxP = Math.max(...DONG_HIST.flatMap(s => s.v.map((v, i) => v / DONG_NAMES[i][1] * 100)));
-    const SCALE = Math.min(100, Math.max(60, Math.ceil((maxP + 5) / 20) * 20));
+    const SCALE = Math.min(100, Math.max(60, Math.ceil((maxP + 6) / 20) * 20));
     const w = p => Math.min(100, p / SCALE * 100);
     const avg = pct(vot, tot);
     let h = '';
@@ -808,8 +810,8 @@
          + '<span class="vl"><b>' + p.toFixed(1) + '%</b> ' + v + '/' + n + '</span></div>';
     });
     $('dongList').innerHTML = h;
-    // dashed line for the whole-complex average, over the bar column (52px name + 8px gap ... 8px gap + 92px value)
-    $('dongList').insertAdjacentHTML('beforeend', '<span class="dong-avg" style="left:calc(60px + (100% - 160px) * ' + (w(avg) / 100).toFixed(4) + ')"><span>단지 평균 ' + avg.toFixed(1) + '%</span></span>');
+    // dashed line for the whole-complex average, over the bar column (52px name + 8px gap ... 8px gap + 98px value)
+    $('dongList').insertAdjacentHTML('beforeend', '<span class="dong-avg" style="left:calc(60px + (100% - 166px) * ' + (w(avg) / 100).toFixed(4) + ')"><span>단지 평균 ' + avg.toFixed(1) + '%</span></span>');
     // grow bars from empty
     const grow = () => { $('dongList').querySelectorAll('.tr i').forEach((el, i) => { el.style.transitionDelay = (i * 0.08) + 's'; el.style.width = el.dataset.w + '%'; });
       const a = $('dongList').querySelector('.dong-avg'); if (a) a.classList.add('on');
