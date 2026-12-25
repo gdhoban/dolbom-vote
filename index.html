@@ -153,6 +153,30 @@
   .dong-hist button{border:1px solid #e3e6eb;background:var(--card);color:var(--ink-2);font:inherit;font-size:12px;padding:5px 10px;border-radius:999px;cursor:pointer;font-variant-numeric:tabular-nums}
   .dong-hist button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
 
+  /* 이미지 저장·공유 */
+  .snap-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:16px;padding:13px;border:0;border-radius:14px;background:var(--brand-soft);color:var(--brand);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+  .snap-btn:hover{background:#e0eaff}
+  .snap-btn:disabled{opacity:.6;cursor:default}
+  .snap-btn svg{width:18px;height:18px}
+  .snap-btn:focus-visible,.snap-acts button:focus-visible{outline:3px solid var(--brand-2);outline-offset:2px}
+  .snap-body{padding:4px 16px 32px;text-align:center}
+  .snap-body img{display:block;width:100%;max-width:400px;margin:0 auto;border-radius:16px;-webkit-touch-callout:default}
+  .snap-hint{font-size:13.5px;color:#d1d5db;margin:0 auto 12px}
+  .snap-acts{display:flex;gap:8px;max-width:400px;margin:0 auto 12px}
+  .snap-acts button{flex:1;height:48px;border:0;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+  .snap-acts button.main{background:var(--brand-2)}
+  .snap-acts button[hidden]{display:none}
+  /* 이미지로 그릴 때만 쓰는 화면 밖 복사본: 애니메이션이 끝난 모습 */
+  .snap{position:absolute;left:-9999px;top:0;width:400px;background:var(--bg);padding:20px 14px 14px;pointer-events:none}
+  .snap *,.snap{transition:none!important;animation:none!important}
+  .snap .status{margin-top:14px;box-shadow:none}
+  .snap .rise{transform:none!important}
+  .snap .after,.snap .dong-avg,.snap .dong-row .top{opacity:1!important}
+  .snap .dong-row .top{transform:translateY(-50%)}
+  .snap-head{text-align:center}
+  .snap-head small{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+  .snap-head b{display:block;font-size:18px;font-weight:800;line-height:1.4;letter-spacing:-.02em;margin-top:2px}
+
   /* Key facts */
   .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
   .fact{background:var(--card);border-radius:16px;padding:14px 10px;text-align:center}
@@ -360,6 +384,7 @@
         <div class="dong-hist" id="dongHist" hidden></div>
       </div>
     </div>
+    <button class="snap-btn" id="snapBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>이미지로 저장·공유하기</span></button>
   </div>
 
   <div class="facts">
@@ -518,6 +543,21 @@
     </div>
   </div>
   <div class="lb-body"><img id="lbImg" src="" alt=""></div>
+</dialog>
+
+<dialog class="lb" id="snapDlg" aria-label="투표 현황 이미지">
+  <div class="lb-top">
+    <span>투표 현황 이미지</span>
+    <div class="lb-actions"><button class="lb-btn" id="snapClose" type="button">닫기</button></div>
+  </div>
+  <div class="snap-body">
+    <div class="snap-acts">
+      <button id="snapSave" type="button">저장하기</button>
+      <button class="main" id="snapShare" type="button">공유하기</button>
+    </div>
+    <p class="snap-hint" id="snapHint"></p>
+    <img id="snapImg" alt="투표 현황 이미지">
+  </div>
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
@@ -806,6 +846,129 @@
   });
   $('lbClose').addEventListener('click', ()=>lb.close());
   lb.addEventListener('click', e=>{ if (e.target === lb) lb.close(); });
+
+  // 투표 현황 카드를 이미지로 저장·공유
+  // 카드를 화면 밖에 복사해 배치한 뒤, 그 위치 그대로 캔버스에 옮겨 그립니다. (외부 라이브러리 없음)
+  function drawNode(ctx, root, scale){
+    const o = root.getBoundingClientRect();
+    const base = () => ctx.setTransform(scale, 0, 0, scale, -o.left * scale, -o.top * scale);
+    const isClear = c => !c || c === 'none' || c === 'transparent' || /,\s*0\)$/.test(c);
+    function box(el, cs){
+      const r = el.getBoundingClientRect();
+      if (r.width && r.height && !isClear(cs.backgroundColor)) {
+        const v = cs.borderTopLeftRadius, m = Math.min(r.width, r.height) / 2;
+        const q = Math.min(m, v.endsWith('%') ? parseFloat(v) / 100 * r.width : parseFloat(v) || 0);
+        ctx.fillStyle = cs.backgroundColor;
+        ctx.beginPath();
+        ctx.moveTo(r.left + q, r.top);
+        ctx.arcTo(r.right, r.top, r.right, r.bottom, q); ctx.arcTo(r.right, r.bottom, r.left, r.bottom, q);
+        ctx.arcTo(r.left, r.bottom, r.left, r.top, q); ctx.arcTo(r.left, r.top, r.right, r.top, q);
+        ctx.fill();
+      }
+      [['Top', r.left, r.top, r.right, r.top], ['Left', r.left, r.top, r.left, r.bottom]].forEach(([s, x1, y1, x2, y2]) => {
+        const bw = parseFloat(cs['border' + s + 'Width']), st = cs['border' + s + 'Style'];
+        if (!bw || st === 'none') return;
+        ctx.strokeStyle = cs['border' + s + 'Color']; ctx.lineWidth = bw; ctx.setLineDash(st === 'dashed' ? [4, 3] : []);
+        const dx = s === 'Left' ? bw / 2 : 0, dy = s === 'Top' ? bw / 2 : 0;
+        ctx.beginPath(); ctx.moveTo(x1 + dx, y1 + dy); ctx.lineTo(x2 + dx, y2 + dy); ctx.stroke(); ctx.setLineDash([]);
+      });
+    }
+    function text(node, cs){
+      ctx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      ctx.fillStyle = cs.color; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center';
+      const fs = parseFloat(cs.fontSize), ls = parseFloat(cs.letterSpacing) || 0, m = ctx.measureText('가');
+      const A = m.fontBoundingBoxAscent || fs * .95, D = m.fontBoundingBoxDescent || fs * .25;
+      const range = document.createRange(); let i = 0;
+      for (const ch of node.data) {                                      // 글자마다 브라우저가 배치한 자리에 그림
+        range.setStart(node, i); i += ch.length; range.setEnd(node, i);
+        if (!ch.trim()) continue;
+        const r = range.getBoundingClientRect();
+        if (r.width) ctx.fillText(ch, r.left + (r.width - ls) / 2, r.top + (r.height - A - D) / 2 + A);
+      }
+    }
+    function shape(el, cs){
+      const tag = el.tagName.toLowerCase(), n = a => parseFloat(el.getAttribute(a)) || 0;
+      const M = el.getScreenCTM(); if (!M || tag === 'rect') return;
+      ctx.transform(M.a, M.b, M.c, M.d, M.e, M.f);
+      if (tag === 'text') {
+        ctx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; ctx.fillStyle = cs.fill; ctx.textBaseline = 'alphabetic';
+        ctx.textAlign = { middle: 'center', end: 'right' }[cs.textAnchor] || 'left';
+        ctx.fillText(el.textContent, n('x'), n('y'));
+      } else {
+        const p = new Path2D(tag === 'path' ? el.getAttribute('d') : undefined);
+        if (tag === 'line') { p.moveTo(n('x1'), n('y1')); p.lineTo(n('x2'), n('y2')); }
+        if (tag === 'circle') p.arc(n('cx'), n('cy'), n('r'), 0, Math.PI * 2);
+        if (tag !== 'line' && !isClear(cs.fill)) { ctx.fillStyle = cs.fill; ctx.fill(p); }
+        if (!isClear(cs.stroke)) {
+          ctx.strokeStyle = cs.stroke; ctx.lineJoin = ctx.lineCap = tag === 'path' ? 'round' : 'butt';
+          ctx.lineWidth = parseFloat(cs.strokeWidth) / (cs.vectorEffect === 'non-scaling-stroke' ? M.a : 1); ctx.stroke(p);
+        }
+      }
+      base();
+    }
+    (function walk(el, alpha){
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return;
+      alpha *= parseFloat(cs.opacity); ctx.globalAlpha = alpha; base();
+      if (el instanceof SVGGraphicsElement && !/^(svg|g)$/i.test(el.tagName)) { shape(el, cs); return; }
+      if (!(el instanceof SVGElement)) box(el, cs);
+      el.childNodes.forEach(c => {
+        if (c.nodeType === 1) walk(c, alpha);
+        else if (c.nodeType === 3 && c.data.trim() && !(el instanceof SVGElement)) { ctx.globalAlpha = alpha; text(c, cs); }
+      });
+    })(root, 1);
+  }
+  async function makeSnap(){
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const host = document.createElement('div'), card = document.querySelector('main .status').cloneNode(true);
+    host.className = 'snap'; host.setAttribute('aria-hidden', 'true');
+    host.innerHTML = '<div class="snap-head"><small>검단호수공원역 호반써밋</small><b>다함께돌봄센터 설치·운영 및<br>연장돌봄 유치 찬반투표</b></div>';
+    card.removeAttribute('aria-live');
+    card.querySelectorAll('button,.hist,.dong-hist,.trend-tip,.cross').forEach(e => e.remove());
+    card.querySelectorAll('.dong-row .tr i').forEach(e => { e.style.width = e.dataset.w + '%'; });
+    // 남은 시간은 이미지로 만든 순간의 값이므로 시각을 함께 적음
+    const lab = card.querySelector('#statusLabel');
+    if (lab.textContent) { const d = new Date(); lab.textContent = d.getDate() + '일 ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' 현재 · ' + lab.textContent; }
+    card.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+    host.appendChild(card); document.body.appendChild(host);
+    try {
+      const r = host.getBoundingClientRect(), scale = 3, cv = document.createElement('canvas');
+      cv.width = Math.round(r.width * scale); cv.height = Math.round(r.height * scale);
+      drawNode(cv.getContext('2d'), host, scale);
+      return cv.toDataURL('image/png');
+    } finally { host.remove(); }
+  }
+  (function(){
+    const btn = $('snapBtn'), dlg = $('snapDlg'), img = $('snapImg');
+    const kakao = /KAKAOTALK/i.test(navigator.userAgent);
+    let file = null;
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      try {
+        const url = await makeSnap(), bin = atob(url.split(',')[1]);
+        const d = new Date(), name = '투표현황_' + pad(d.getMonth()+1) + pad(d.getDate()) + '_' + pad(d.getHours()) + pad(d.getMinutes()) + '.png';
+        file = new File([Uint8Array.from(bin, c => c.charCodeAt(0))], name, { type: 'image/png' });
+        img.src = url;
+        const can = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+        $('snapShare').hidden = !can;
+        $('snapSave').hidden = kakao;                                    // 카톡 안에서는 다운로드가 막히는 경우가 많음
+        $('snapHint').textContent = kakao ? '이미지를 길게 눌러 저장하거나 공유해 주세요' : '이미지를 길게 눌러 저장할 수도 있어요';
+        dlg.showModal(); dlg.scrollTop = 0;
+      } catch (e) { console.error(e); toast('이미지를 만들지 못했어요'); }
+      btn.disabled = false;
+    });
+    $('snapSave').addEventListener('click', () => {
+      const a = document.createElement('a'), u = URL.createObjectURL(file);
+      a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 10000);
+      $('snapHint').textContent = '저장을 시작했어요. 저장되지 않으면 이미지를 길게 눌러 주세요';
+    });
+    $('snapShare').addEventListener('click', async () => {
+      try { await navigator.share({ files: [file] }); }
+      catch (e) { if (e.name !== 'AbortError') $('snapHint').textContent = '공유하지 못했어요. 이미지를 길게 눌러 주세요'; }
+    });
+    $('snapClose').addEventListener('click', () => dlg.close());
+  })();
 })();
 </script>
 </body>
