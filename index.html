@@ -7,7 +7,7 @@
 <meta name="description" content="검단호수공원역 호반써밋 · 전자투표 12/24(목) 10:00 ~ 12/25(금) 17:00 · 노크타운 앱 (1세대 1표)">
 <meta property="og:title" content="다함께돌봄센터 찬반투표 안내 · 검단호수공원역 호반써밋 선거관리위원회">
 <meta property="og:description" content="전자투표 12/24(목) 10:00 ~ 12/25(금) 17:00 · 노크타운 앱 (1세대 1표)">
-<meta property="og:image" content="https://gdhoban.github.io/dolbom-vote/assets/og-status-1225-1649.png">
+<meta property="og:image" content="https://gdhoban.github.io/dolbom-vote/assets/og-status-1225-1700.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="theme-color" content="#0f2a5c">
@@ -597,6 +597,7 @@
     { t: '2026-12-25T10:51', voted: 559 },
     { t: '2026-12-25T13:47', voted: 578 },
     { t: '2026-12-25T16:49', voted: 602 },
+    { t: '2026-12-25T17:00', voted: 606 },
   ];
   const last = HISTORY[HISTORY.length - 1];
   // 동별 참여 현황 (찬반은 표시하지 않음): [동, 전체 세대수, 참여 세대수]
@@ -612,10 +613,13 @@
     { t: '2026-12-25T10:51', v: [78, 75, 93, 86, 80, 77, 70] },
     { t: '2026-12-25T13:47', v: [78, 77, 96, 91, 84, 79, 73] },
     { t: '2026-12-25T16:49', v: [82, 79, 100, 94, 87, 81, 79] },
+    { t: '2026-12-25T17:00', v: [84, 80, 101, 94, 87, 81, 79] },
   ];
   const fmtAt = s => { const d = new Date(s + ':00+09:00'); const w = '일월화수목금토'[d.getDay()];
     return (d.getMonth()+1) + '월 ' + d.getDate() + '일(' + w + ') ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
-  const TURNOUT = last ? { total: TOTAL, registered: REGISTERED, voted: last.voted, at: fmtAt(last.t) + ' 기준' } : null;
+  // 전자투표 마감 시각의 기록은 '마감 최종', 그 전 기록은 '기준'으로 표시
+  const atLabel = t => fmtAt(t) + (new Date(t + ':00+09:00').getTime() === P[0].end.getTime() ? ' 마감 최종' : ' 기준');
+  const TURNOUT = last ? { total: TOTAL, registered: REGISTERED, voted: last.voted, at: atLabel(last.t) } : null;
   const TEST_NOW = q.get('now') ? new Date(q.get('now') + '+09:00') : null;
   const T0 = Date.now();
   const $ = id => document.getElementById(id);
@@ -817,7 +821,7 @@
       const a = $('dongList').querySelector('.dong-avg'); if (a) a.classList.add('on');
       $('dongList').querySelectorAll('.top').forEach(t => t.classList.add('on')); };
     if (replay) requestAnimationFrame(() => requestAnimationFrame(grow)); else whenSeen(box, grow);
-    $('dongAt').textContent = fmtAt(snap.t) + ' 기준';
+    $('dongAt').textContent = atLabel(snap.t);
     $('dongNote').textContent = '막대 길이: 동별 전체 세대 중 참여 세대 비율 (0~' + SCALE + '%) · 합계 ' + vot + '/' + tot + '세대';
     $('dongHist').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === idx));
     box.hidden = false;

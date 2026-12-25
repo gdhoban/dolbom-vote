@@ -34,7 +34,7 @@ h1{color:#fff;font-size:50px;font-weight:800;line-height:1.25;margin-top:2px}
 const D = /*DATA*/null;
 const $ = i => document.getElementById(i), cut = (v, n) => (Math.floor(v / n * 1000) / 10).toFixed(1);
 const need = Math.floor(D.total / 2) + 1, goal = Math.ceil(D.registered * .7), d = new Date(D.t + ':00+09:00');
-$('at').textContent = (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + D.t.slice(11) + ' 기준';
+$('at').textContent = (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + D.t.slice(11) + (D.t === '2026-12-25T17:00' ? ' 마감 최종' : ' 기준');
 $('rate').innerHTML = cut(D.voted, D.registered) + '<em>%</em>';
 $('cnt').innerHTML = D.voted + '세대 참여 <i>/ ' + D.registered + '세대</i>';
 $('fill').style.width = D.voted / D.total * 100 + '%';
